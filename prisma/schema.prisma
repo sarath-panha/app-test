@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Clinic {
+  id        String   @id @default(cuid())
+  name      String
+  patients  Patient[]
+  dentists  Dentist[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Dentist {
+  id        String    @id @default(cuid())
+  name      String
+  specialty String?
+  clinicId  String
+  clinic    Clinic    @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  patients  Patient[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([clinicId])
+}
+
+model Patient {
+  id          String    @id @default(cuid())
+  patientCode String    @unique  // ✅ New field
+  name        String
+  dateOfBirth DateTime
+  gender      String
+  phone       String
+  email       String?
+  address     String?
+  category    String
+  status      String    @default("សកម្ម")
+  dentistId   String?
+  dentist     Dentist?  @relation(fields: [dentistId], references: [id], onDelete: SetNull)
+  clinicId    String
+  clinic      Clinic    @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  lastVisited DateTime?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([clinicId])
+  @@index([dentistId])
+  @@index([status])
+  @@index([category])
+  @@index([patientCode])  // ✅ Add index for faster lookups
+}
